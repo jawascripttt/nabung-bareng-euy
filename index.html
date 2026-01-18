@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabungan</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .total-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .total-label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 5px;
+    }
+
+    .total-amount {
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .user-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .user-tab {
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: #f0f0f0;
+      color: #666;
+    }
+
+    .user-tab.active {
+      background: #667eea;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .balance-box {
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .balance-label {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .balance-amount {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .other-balance {
+      background: #e9ecef;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .other-balance-label {
+      color: #666;
+      margin-bottom: 3px;
+    }
+
+    .other-balance-amount {
+      font-weight: 600;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-add {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-add:hover {
+      background: #218838;
+      transform: translateY(-2px);
+    }
+
+    .btn-subtract {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-subtract:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+    }
+
+    .btn-history {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      width: 100%;
+    }
+
+    .btn-history:hover {
+      background: #f8f9fa;
+    }
+
+    .history-item {
+      border-left: 4px solid #e0e0e0;
+      padding-left: 15px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    .history-amount {
+      font-weight: 600;
+      font-size: 18px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-amount.add {
+      color: #28a745;
+    }
+
+    .history-amount.subtract {
+      color: #dc3545;
+    }
+
+    .history-note {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .history-date {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #999;
+      padding: 40px 20px;
+    }
+
+    .name-input-group {
+      margin-bottom: 15px;
+    }
+
+    .name-input-group label {
+      display: block;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .delete-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .delete-section h3 {
+      font-size: 16px;
+      color: #dc3545;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .delete-info {
+      font-size: 12px;
+      color: #999;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="card">
+      <h1>
+        <span>👥</span>
+        Nabung!!
+      </h1>
+
+      <!-- Total Tabungan -->
+      <div class="total-box">
+        <div class="total-label">Total Tabungan</div>
+        <div class="total-amount" id="totalSavings">Rp 0</div>
+      </div>
+
+      <!-- User Tabs -->
+      <div class="user-tabs">
+        <button class="user-tab active" id="tab-user1" onclick="switchUser('user1')">
+          <div>👤</div>
+          <div id="nameTab1">Jawa</div>
+        </button>
+        <button class="user-tab" id="tab-user2" onclick="switchUser('user2')">
+          <div>👤</div>
+          <div id="nameTab2">Annida</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="card">
+      <div class="balance-box">
+        <div class="balance-label">Tabungan <span id="currentUserName">Jawa</span></div>
+        <div class="balance-amount" id="currentBalance">Rp 0</div>
+        
+        <div class="other-balance">
+          <div class="other-balance-label">Tabungan <span id="otherUserName">Annida</span></div>
+          <div class="other-balance-amount" id="otherBalance">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Form -->
+    <div class="card">
+      <input type="number" id="amount" placeholder="Jumlah (Rp)" />
+      <input type="text" id="note" placeholder="Catatan (opsional)" />
+      
+      <div class="button-group">
+        <button class="btn-add" onclick="addTransaction('add')">
+          <span>➕</span>
+          Tambah
+        </button>
+        <button class="btn-subtract" onclick="addTransaction('subtract')">
+          <span>➖</span>
+          Tarik
+        </button>
+      </div>
+    </div>
+
+    <!-- History Button -->
+    <button class="btn-history" onclick="toggleHistory()">
+      <span>📜</span>
+      <span id="historyBtnText">Lihat History</span>
+    </button>
+
+    <!-- History List -->
+    <div class="card hidden" id="historyCard">
+      <h2 style="margin-bottom: 20px; font-size: 18px;">History <span id="historyUserName">Jawa</span></h2>
+      <div id="historyList"></div>
+    </div>
+
+    <!-- Edit Names -->
+    <div class="card">
+      <h2 style="margin-bottom: 20px; font-size: 18px;">Ubah Nama</h2>
+      <div class="name-input-group">
+        <label>Nama User 1</label>
+        <input type="text" id="nameInput1" value="Jawa" onchange="updateName('user1', this.value)" />
+      </div>
+      <div class="name-input-group">
+        <label>Nama User 2</label>
+        <input type="text" id="nameInput2" value="Annida" onchange="updateName('user2', this.value)" />
+      </div>
+
+      <!-- Delete Section -->
+      <div class="delete-section">
+        <h3>⚠️ Hapus Data</h3>
+        <div class="button-group">
+          <button style="background: #ffc107; color: #333;" onclick="clearHistory()">
+            <span>🗑️</span>
+            Hapus History
+          </button>
+          <button style="background: #dc3545; color: white;" onclick="resetAll()">
+            <span>⚠️</span>
+            Reset Semua
+          </button>
+        </div>
+        <div class="delete-info">
+          <strong>Hapus History:</strong> Menghapus semua history transaksi tapi saldo tetap ada.<br>
+          <strong>Reset Semua:</strong> Menghapus semua data dan saldo kembali ke 0.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeUser = 'user1';
+    let user1Data = { name: 'Jawa', balance: 0, transactions: [] };
+    let user2Data = { name: 'Annida', balance: 0, transactions: [] };
+
+    // Load data saat halaman dimuat
+    async function loadData() {
+      try {
+        const result1 = await window.storage.get('user1_data', true);
+        const result2 = await window.storage.get('user2_data', true);
+        
+        if (result1?.value) {
+          user1Data = JSON.parse(result1.value);
+          document.getElementById('nameInput1').value = user1Data.name;
+        }
+        if (result2?.value) {
+          user2Data = JSON.parse(result2.value);
+          document.getElementById('nameInput2').value = user2Data.name;
+        }
+      } catch (error) {
+        console.log('Mulai dengan data baru');
+      }
+      updateUI();
+    }
+
+    // Simpan data
+    async function saveData() {
+      try {
+        await window.storage.set('user1_data', JSON.stringify(user1Data), true);
+        await window.storage.set('user2_data', JSON.stringify(user2Data), true);
+      } catch (error) {
+        console.error('Gagal menyimpan:', error);
+      }
+    }
+
+    // Switch user
+    function switchUser(user) {
+      activeUser = user;
+      document.getElementById('tab-user1').classList.remove('active');
+      document.getElementById('tab-user2').classList.remove('active');
+      document.getElementById('tab-' + user).classList.add('active');
+      updateUI();
+    }
+
+    // Tambah transaksi
+    async function addTransaction(type) {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const note = document.getElementById('note').value;
+
+      if (!amount || amount <= 0) {
+        alert('Masukkan jumlah yang valid');
+        return;
+      }
+
+      const transaction = {
+        id: Date.now(),
+        type: type,
+        amount: amount,
+        note: note || (type === 'add' ? 'Menabung' : 'Penarikan'),
+        date: new Date().toLocaleString('id-ID')
+      };
+
+      const currentData = activeUser === 'user1' ? user1Data : user2Data;
+      currentData.balance = type === 'add' ? currentData.balance + amount : currentData.balance - amount;
+      currentData.transactions.unshift(transaction);
+
+      await saveData();
+      updateUI();
+
+      // Reset input
+      document.getElementById('amount').value = '';
+      document.getElementById('note').value = '';
+    }
+
+    // Update nama
+    async function updateName(user, newName) {
+      if (user === 'user1') {
+        user1Data.name = newName;
+      } else {
+        user2Data.name = newName;
+      }
+      await saveData();
+      updateUI();
+    }
+
+    // Hapus history saja (saldo tetap)
+    async function clearHistory() {
+      if (!confirm('Hapus semua history transaksi? Saldo akan tetap ada.')) {
+        return;
+      }
+
+      const currentData = activeUser === 'user1' ? user1Data : user2Data;
+      currentData.transactions = [];
+
+      await saveData();
+      updateUI();
+      alert('History berhasil dihapus!');
+    }
+
+    // Reset semua data
+    async function resetAll() {
+      if (!confirm('Reset SEMUA data? Saldo dan history akan kembali ke 0. Ini akan mempengaruhi kedua user!')) {
+        return;
+      }
+
+      user1Data = { 
+        name: user1Data.name, 
+        balance: 0, 
+        transactions: [] 
+      };
+      user2Data = { 
+        name: user2Data.name, 
+        balance: 0, 
+        transactions: [] 
+      };
+
+      await saveData();
+      updateUI();
+      alert('Semua data berhasil direset!');
+    }
+
+    // Toggle history
+    function toggleHistory() {
+      const historyCard = document.getElementById('historyCard');
+      const btnText = document.getElementById('historyBtnText');
+      
+      if (historyCard.classList.contains('hidden')) {
+        historyCard.classList.remove('hidden');
+        btnText.textContent = 'Sembunyikan History';
+      } else {
+        historyCard.classList.add('hidden');
+        btnText.textContent = 'Lihat History';
+      }
+    }
+
+    // Update UI
+    function updateUI() {
+      const totalSavings = user1Data.balance + user2Data.balance;
+      const currentData = activeUser === 'user1' ? user1Data : user2Data;
+      const otherData = activeUser === 'user1' ? user2Data : user1Data;
+
+      // Update nama di tab
+      document.getElementById('nameTab1').textContent = user1Data.name;
+      document.getElementById('nameTab2').textContent = user2Data.name;
+
+      // Update total
+      document.getElementById('totalSavings').textContent = 'Rp ' + totalSavings.toLocaleString('id-ID');
+
+      // Update balance
+      document.getElementById('currentUserName').textContent = currentData.name;
+      document.getElementById('currentBalance').textContent = 'Rp ' + currentData.balance.toLocaleString('id-ID');
+      document.getElementById('otherUserName').textContent = otherData.name;
+      document.getElementById('otherBalance').textContent = 'Rp ' + otherData.balance.toLocaleString('id-ID');
+
+      // Update history
+      document.getElementById('historyUserName').textContent = currentData.name;
+      const historyList = document.getElementById('historyList');
+      
+      if (currentData.transactions.length === 0) {
+        historyList.innerHTML = '<div class="empty-state">Belum ada transaksi</div>';
+      } else {
+        historyList.innerHTML = currentData.transactions.map(t => `
+          <div class="history-item">
+            <div class="history-amount ${t.type}">
+              <span>${t.type === 'add' ? '+' : '-'} Rp ${t.amount.toLocaleString('id-ID')}</span>
+              <span class="history-date">${t.date}</span>
+            </div>
+            <div class="history-note">${t.note}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Load data saat halaman dimuat
+    loadData();
+  </script>
+</body>
+</html>
